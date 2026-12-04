@@ -134,7 +134,6 @@ def launch_manager(
             MANAGER_IDENTITY, app_id=MANAGER_ID, name=definition.name, icon_name=MANAGER_IDENTITY
         ),
         log_path=paths.manager_log(),
-        first_url="about:blank",
         action="new" if new else None,
         write_pending=new,
         **options,

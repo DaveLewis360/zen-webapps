@@ -172,7 +172,6 @@ def launch_profile(
     executable: Path,
     environment: dict[str, str],
     log_path: Path,
-    first_url: str,
     url: str | None = None,
     action: str | None = None,
     write_pending: bool = False,
@@ -210,7 +209,11 @@ def launch_profile(
     with open(log_path, "ab", buffering=0) as log:
         os.chmod(log_path, 0o600)
         process = popen(
-            identity_argv(executable, profile, identity, [first_url]),
+            # No address on the command line: Zen 1.25 treats any one as a link
+            # from another app and also opens it in a Little Zen window (a
+            # second window). The app-mode add-on loads the start page itself;
+            # a requested URL arrives through zen-app/pending.json.
+            identity_argv(executable, profile, identity, []),
             env=environment,
             stdin=subprocess.DEVNULL,
             stdout=log,
@@ -233,16 +236,14 @@ def launch(
 ) -> LaunchOutcome:
     profile = paths.profile_dir(definition.id)
     executable = process_executable(paths, definition.id, zen)
-    first_url = "about:blank" if definition.needs_onboarding else (url or definition.start_url)
     return launch_profile(
         identity=desktop_id(definition.id),
         profile=profile,
         executable=executable,
         environment=app_environment(definition.id, definition.name, icon_name or rendered_icon_name(profile)),
         log_path=paths.log_path(definition.id),
-        first_url=first_url,
         url=url,
         action=action,
-        write_pending=bool(action or (url and definition.needs_onboarding)),
+        write_pending=bool(action or url),
         popen=popen,
     )

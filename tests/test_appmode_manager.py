@@ -93,7 +93,7 @@ class ManagerTests(unittest.TestCase):
         link = self.paths.manager_dir() / "zen-apps"
         self.assertEqual(str(self.zen.binary), os.readlink(link))
         self.assertEqual(
-            [str(link), "--name", "zen-apps", "--class", "zen-apps", "--profile", str(self.paths.manager_profile()), "about:blank"],
+            [str(link), "--name", "zen-apps", "--class", "zen-apps", "--profile", str(self.paths.manager_profile())],
             argv,
         )
         self.assertEqual("zen-apps", kwargs["env"]["MOZ_APP_REMOTINGNAME"])

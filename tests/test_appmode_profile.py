@@ -231,8 +231,10 @@ class AppModeProfileTests(unittest.TestCase):
         # named after the app and `killall zen-bin` leaves it alone.
         link = self.paths.app_dir("discord") / "zen-app-discord"
         self.assertEqual(str(self.zen.binary), os.readlink(link))
+        # No address on the command line: Zen 1.25 would open it in a Little
+        # Zen window as well, giving the app two windows.
         self.assertEqual(
-            [str(link), "--name", "zen-app-discord", "--class", "zen-app-discord", "--profile", str(prepared.render.profile), "about:blank"],
+            [str(link), "--name", "zen-app-discord", "--class", "zen-app-discord", "--profile", str(prepared.render.profile)],
             argv,
         )
         self.assertEqual("zen-app-discord", kwargs["env"]["MOZ_APP_REMOTINGNAME"])
@@ -263,6 +265,11 @@ class AppModeProfileTests(unittest.TestCase):
             holder.kill()
             holder.wait()
         self.assertIsNone(launcher.running_pid(prepared.render.profile))
+        # A requested URL on a cold start goes through pending.json, not argv.
+        launcher.launch(definition, self.paths, self.zen, url="https://discord.com/channels/@me", popen=popen)
+        self.assertEqual(str(prepared.render.profile), calls[-1][0][-1])
+        pending = json.loads((prepared.render.profile / "zen-app" / "pending.json").read_text())
+        self.assertEqual({"action": "open", "url": "https://discord.com/channels/@me"}, pending)
 
     def test_sound_stream_names_are_quoted_for_libpulse(self):
         self.assertEqual('application.name="Spotify"', launcher.pulse_properties("Spotify"))
